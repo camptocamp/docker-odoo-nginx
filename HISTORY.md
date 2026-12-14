@@ -2,6 +2,9 @@
 
 ## Unrelease
 
+* `/fs_x_sendfile/`: serve the `Content-Type`, `Content-Disposition`,
+  `Cache-Control` and `Expires` of Odoo, not the ones of the storage
+
 # 1.12.1 (2026-10-23)
 
 * fix x-forwarded for (wrong protocol was being used)
