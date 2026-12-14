@@ -204,6 +204,16 @@ http {
         proxy_pass $url$is_args$args;
         proxy_set_header Host $url_host;
         proxy_ssl_server_name on;
+
+        # On X-Accel-Redirect, nginx keeps Content-Type, Content-Disposition,
+        # Cache-Control and Expires from Odoo's response, but the storage's are
+        # added too: they replace Content-Type and duplicate the others. Blobs
+        # don't know the file type and could carry caching rules that don't
+        # match Odoo's (e.g. "private"): use Odoo's.
+        proxy_hide_header Content-Type;
+        proxy_hide_header Content-Disposition;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Expires;
     }
 
     # warning: /web/content reads ir.attachment, it would not be safe to
