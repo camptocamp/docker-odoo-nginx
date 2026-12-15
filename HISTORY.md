@@ -4,6 +4,8 @@
 
 * `/fs_x_sendfile/`: serve the `Content-Type`, `Content-Disposition`,
   `Cache-Control` and `Expires` of Odoo, not the ones of the storage
+* `/fs_x_sendfile/`: keep the `X-Content-Type-Options` and
+  `Content-Security-Policy` of Odoo
 
 # 1.12.1 (2026-10-23)
 
