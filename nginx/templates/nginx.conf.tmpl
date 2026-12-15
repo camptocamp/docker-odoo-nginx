@@ -214,6 +214,16 @@ http {
         proxy_hide_header Content-Disposition;
         proxy_hide_header Cache-Control;
         proxy_hide_header Expires;
+
+        # nginx drops Odoo's security headers: keep them, so that files
+        # uploaded by users are still served with Odoo's policy.
+        # At this point, $upstream_http_* still hold Odoo's response headers.
+        set $odoo_x_content_type_options $upstream_http_x_content_type_options;
+        set $odoo_csp $upstream_http_content_security_policy;
+        # Without this, add_header here drops the ones of the server block.
+        add_header_inherit merge;
+        add_header X-Content-Type-Options $odoo_x_content_type_options always;
+        add_header Content-Security-Policy $odoo_csp always;
     }
 
     # warning: /web/content reads ir.attachment, it would not be safe to
