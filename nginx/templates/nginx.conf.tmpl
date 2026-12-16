@@ -204,6 +204,50 @@ http {
         proxy_pass $url$is_args$args;
         proxy_set_header Host $url_host;
         proxy_ssl_server_name on;
+        # nginx doesn't check the storage's certificate by default
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+        # On X-Accel-Redirect, nginx keeps Content-Type, Content-Disposition,
+        # Cache-Control and Expires from Odoo's response, but the storage's are
+        # added too: they replace Content-Type and duplicate the others. Blobs
+        # don't know the file type and could carry caching rules that don't
+        # match Odoo's (e.g. "private"): use Odoo's.
+        proxy_hide_header Content-Type;
+        proxy_hide_header Content-Disposition;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Expires;
+
+        # Don't serve the storage's errors as the file: they would get Odoo's
+        # Content-Type, and Odoo's Cache-Control could keep them cached for a
+        # year.
+        proxy_intercept_errors on;
+        error_page 404 = @fs_x_sendfile_not_found;
+        error_page 401 403 500 502 503 504 = @fs_x_sendfile_error;
+
+        # nginx drops Odoo's security headers: keep them, so that files
+        # uploaded by users are still served with Odoo's policy.
+        # At this point, $upstream_http_* still hold Odoo's response headers.
+        set $odoo_x_content_type_options $upstream_http_x_content_type_options;
+        set $odoo_csp $upstream_http_content_security_policy;
+        # Without this, add_header here drops the ones of the server block.
+        add_header_inherit merge;
+        add_header X-Content-Type-Options $odoo_x_content_type_options always;
+        add_header Content-Security-Policy $odoo_csp always;
+    }
+
+    # Odoo's Cache-Control can't be removed here: no-store overrides it.
+    location @fs_x_sendfile_not_found {
+        add_header_inherit merge;
+        add_header Cache-Control no-store always;
+        return 404;
+    }
+
+    location @fs_x_sendfile_error {
+        add_header_inherit merge;
+        add_header Cache-Control no-store always;
+        return 502;
     }
 
     # warning: /web/content reads ir.attachment, it would not be safe to
