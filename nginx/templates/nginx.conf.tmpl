@@ -204,6 +204,10 @@ http {
         proxy_pass $url$is_args$args;
         proxy_set_header Host $url_host;
         proxy_ssl_server_name on;
+        # nginx doesn't check the storage's certificate by default
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
 
         # On X-Accel-Redirect, nginx keeps Content-Type, Content-Disposition,
         # Cache-Control and Expires from Odoo's response, but the storage's are
