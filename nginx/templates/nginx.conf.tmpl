@@ -212,6 +212,13 @@ http {
       try_files =404 @cached;
     }
 
+    # Since Odoo 15.0, the asset bundles are served from /web/assets/ instead
+    # of /web/content/. Their URL holds the bundle's version, and Odoo sends
+    # the debug bundles (/web/assets/debug/...) with "no-cache".
+    location ^~ /web/assets/ {
+      try_files =404 @cached;
+    }
+
     location @cached {
       proxy_cache one;
       proxy_cache_valid 60m;

@@ -2,6 +2,8 @@
 
 ## Unrelease
 
+* cache the asset bundles of Odoo 15.0 and later, served from `/web/assets/`
+
 # 1.12.1 (2026-10-23)
 
 * fix x-forwarded for (wrong protocol was being used)
