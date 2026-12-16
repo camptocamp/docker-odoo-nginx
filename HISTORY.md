@@ -9,6 +9,7 @@
 * `/fs_x_sendfile/`: answer storage errors with a 404 or 502 that can't be
   cached, instead of an error body served as the file
 * `/fs_x_sendfile/`: verify the storage's TLS certificate
+* `/fs_x_sendfile/`: cache the files Odoo serves as public and immutable
 
 # 1.12.1 (2026-10-23)
 
