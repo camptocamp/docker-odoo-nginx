@@ -10,6 +10,7 @@
   cached, instead of an error body served as the file
 * `/fs_x_sendfile/`: verify the storage's TLS certificate
 * cache the asset bundles of Odoo 15.0 and later, served from `/web/assets/`
+* include the hostname in the key of the cached responses
 
 # 1.12.1 (2026-10-23)
 
