@@ -11,6 +11,7 @@
 * `/fs_x_sendfile/`: verify the storage's TLS certificate
 * cache the asset bundles of Odoo 15.0 and later, served from `/web/assets/`
 * include the hostname in the key of the cached responses
+* send `Vary: Accept-Encoding` with the responses that can be gzipped
 
 # 1.12.1 (2026-10-23)
 
