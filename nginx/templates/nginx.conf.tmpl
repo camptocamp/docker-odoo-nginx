@@ -215,6 +215,13 @@ http {
         proxy_hide_header Cache-Control;
         proxy_hide_header Expires;
 
+        # Don't serve the storage's errors as the file: they would get Odoo's
+        # Content-Type, and Odoo's Cache-Control could keep them cached for a
+        # year.
+        proxy_intercept_errors on;
+        error_page 404 = @fs_x_sendfile_not_found;
+        error_page 401 403 500 502 503 504 = @fs_x_sendfile_error;
+
         # nginx drops Odoo's security headers: keep them, so that files
         # uploaded by users are still served with Odoo's policy.
         # At this point, $upstream_http_* still hold Odoo's response headers.
@@ -224,6 +231,19 @@ http {
         add_header_inherit merge;
         add_header X-Content-Type-Options $odoo_x_content_type_options always;
         add_header Content-Security-Policy $odoo_csp always;
+    }
+
+    # Odoo's Cache-Control can't be removed here: no-store overrides it.
+    location @fs_x_sendfile_not_found {
+        add_header_inherit merge;
+        add_header Cache-Control no-store always;
+        return 404;
+    }
+
+    location @fs_x_sendfile_error {
+        add_header_inherit merge;
+        add_header Cache-Control no-store always;
+        return 502;
     }
 
     # warning: /web/content reads ir.attachment, it would not be safe to

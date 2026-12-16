@@ -6,6 +6,8 @@
   `Cache-Control` and `Expires` of Odoo, not the ones of the storage
 * `/fs_x_sendfile/`: keep the `X-Content-Type-Options` and
   `Content-Security-Policy` of Odoo
+* `/fs_x_sendfile/`: answer storage errors with a 404 or 502 that can't be
+  cached, instead of an error body served as the file
 
 # 1.12.1 (2026-10-23)
 
