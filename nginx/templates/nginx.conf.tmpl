@@ -221,6 +221,9 @@ http {
 
     location @cached {
       proxy_cache one;
+      # Odoo can serve several databases selected by the hostname: the default
+      # key ($scheme$proxy_host$request_uri) would share the entries between them
+      proxy_cache_key $scheme$host$request_uri;
       proxy_cache_valid 60m;
       proxy_cache_valid any 1m;
       proxy_cache_revalidate on;
