@@ -92,6 +92,12 @@ http {
 
   proxy_headers_hash_bucket_size 64;
 
+  # /fs_x_sendfile/: cache the files Odoo serves as public and immutable
+  map $odoo_cache_control $fs_x_sendfile_cache {
+    "~*(?=.*\bpublic\b)(?=.*\bimmutable\b)" one;
+    default off;
+  }
+
   # List of application servers
   {{ $odoo_host := getenv "NGX_ODOO_HOST" }}
   # get port for longpolling
@@ -235,6 +241,21 @@ http {
         add_header_inherit merge;
         add_header X-Content-Type-Options $odoo_x_content_type_options always;
         add_header Content-Security-Policy $odoo_csp always;
+
+        # Cache the files that Odoo serves as public and immutable, such as
+        # the assets, instead of fetching them from the storage each time.
+        # Only Odoo reaches this location, after checking the access to the
+        # file: the key is the file's path, without the signature.
+        # Caching is turned off (not bypassed) for the other files, so that
+        # nginx still passes their Range and conditional headers to the storage.
+        set $odoo_cache_control $upstream_http_cache_control;
+        proxy_cache $fs_x_sendfile_cache;
+        proxy_cache_key $url_host/$url_path;
+        proxy_cache_valid 200 60m;
+        proxy_cache_lock on;
+        # the storage's caching headers don't matter, Odoo's do
+        proxy_ignore_headers Cache-Control Expires;
+        add_header X-Cache-Status $upstream_cache_status;
     }
 
     # Odoo's Cache-Control can't be removed here: no-store overrides it.
