@@ -2,6 +2,8 @@
 
 ## Unrelease
 
+# 1.13.0 (2026-12-29)
+
 * `NGX_REAL_IP_FROM`: apply to every location, not only `/`
 * verify the checksum of the confd binary downloaded at build time
 * Smoke test the image before publishing it, and also publish `pr-<number>`
