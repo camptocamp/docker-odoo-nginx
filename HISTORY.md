@@ -2,6 +2,8 @@
 
 ## Unrelease
 
+* verify the checksum of the confd binary downloaded at build time
+
 # 1.12.2 (2026-12-29)
 
 * `/fs_x_sendfile/`: serve the `Content-Type`, `Content-Disposition`,
