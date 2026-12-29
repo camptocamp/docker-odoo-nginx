@@ -2,6 +2,8 @@
 
 ## Unrelease
 
+* `NGX_ODOO_EXTRA_LOCATION`: accept single quotes, as in the former README
+  example, instead of failing to start
 * verify the checksum of the confd binary downloaded at build time
 
 # 1.12.2 (2026-12-29)

@@ -90,7 +90,7 @@ deny all;
 
 The environment variable `NGX_ODOO_EXTRA_LOCATION` adds locations that are
 proxied to Odoo, and that can be protected with a login and password. Its value
-must be a JSON array (with double quotes):
+is a JSON array, with double or single quotes:
 
 ```
 NGX_ODOO_EXTRA_LOCATION=["/products/catalog"]

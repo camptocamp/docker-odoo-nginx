@@ -141,7 +141,8 @@ http {
     }
     {{ if getenv "NGX_ODOO_EXTRA_LOCATION" }}
     {{ $odoo_extra_location := getenv "NGX_ODOO_EXTRA_LOCATION" }}
-    {{range jsonArray $odoo_extra_location}}
+    {{/* Accept single quotes too, e.g. ['/products/catalog'] */}}
+    {{range jsonArray (replace $odoo_extra_location "'" "\"" -1)}}
     location {{.}} {
       proxy_pass http://{{ $odoo_host }}:8069;
       proxy_read_timeout    6h;
