@@ -255,7 +255,7 @@ http {
         proxy_cache_valid 200 60m;
         proxy_cache_lock on;
         # the storage's caching headers don't matter, Odoo's do
-        proxy_ignore_headers Cache-Control Expires;
+        proxy_ignore_headers Cache-Control Expires X-Accel-Expires;
         add_header X-Cache-Status $upstream_cache_status;
     }
 
