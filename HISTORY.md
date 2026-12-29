@@ -2,6 +2,8 @@
 
 ## Unrelease
 
+* `NGX_ODOO_SECURE_COOKIES`: `0`, `false` and `no` disable it, instead of
+  enabling it
 * verify the checksum of the confd binary downloaded at build time
 
 # 1.12.2 (2026-12-29)

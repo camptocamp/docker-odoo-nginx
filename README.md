@@ -126,8 +126,8 @@ Browsers only send it back over HTTPS (or to `localhost`), so logging in to
 Odoo through plain HTTP on another host doesn't work.
 
 To add the `Secure` attribute to all the other cookies too, set the
-environment variable `NGX_ODOO_SECURE_COOKIES` to any non-empty value (e.g.
-`1`; `0` enables it too).
+environment variable `NGX_ODOO_SECURE_COOKIES` to `1` (or any value other than
+`0`, `false` or `no`). It is disabled by default.
 
 ### Real IP from proxy
 
