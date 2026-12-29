@@ -237,6 +237,24 @@ test_fs_x_sendfile_internal() {
   expect_hsts
 }
 
+# Files served by Odoo with X-Accel-Redirect: the public and immutable ones
+# are cached, the others reach the storage with their Range header
+test_fs_x_sendfile() {
+  request /web/content/public
+  expect_status 200
+  expect_header X-Cache-Status MISS
+  expect_header Cache-Control "public, max-age=31536000, immutable"
+  expect_hsts
+  request /web/content/public
+  expect_status 200
+  expect_header X-Cache-Status HIT
+  request /web/content/private -H "Range: bytes=0-9"
+  expect_status 206
+  expect_header X-Cache-Status ""
+  expect_header Cache-Control "private, max-age=0"
+  expect_hsts
+}
+
 # Behind a trusted proxy (NGX_REAL_IP_FROM), Odoo and the access log get the
 # client's address from X-Forwarded-For, on /websocket too
 test_real_ip() {
@@ -267,6 +285,7 @@ test_longpolling
 test_cache
 test_extra_location
 test_fs_x_sendfile_internal
+test_fs_x_sendfile
 test_real_ip
 
 if [ "$FAILED" -gt 0 ]; then
