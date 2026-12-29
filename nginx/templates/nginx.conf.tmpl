@@ -87,7 +87,8 @@ http {
   proxy_max_temp_file_size  2048m;
   proxy_temp_file_write_size  64k;
   {{ $nginx_cache_size := getenv "NGX_CACHE_SIZE" }}
-  proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=one:{{ $nginx_cache_size }} inactive=60m;
+  {{ $nginx_cache_max_size := getenv "NGX_CACHE_MAX_SIZE" }}
+  proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=one:{{ $nginx_cache_size }} max_size={{ $nginx_cache_max_size }} inactive=60m;
 
   include /etc/nginx/proxy_headers.conf;
 

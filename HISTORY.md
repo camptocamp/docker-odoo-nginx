@@ -13,6 +13,7 @@
 * Send `Strict-Transport-Security` on the pages served by `location /`
   (Odoo's HTML pages and RPC calls), not only on static and cached files
 * `/fs_x_sendfile/`: cache the files Odoo serves as public and immutable
+* `NGX_CACHE_MAX_SIZE`: limit the size of the cache on disk, 1g by default
 
 # 1.12.2 (2026-12-29)
 
