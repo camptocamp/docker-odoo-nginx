@@ -251,7 +251,7 @@ http {
         # nginx still passes their Range and conditional headers to the storage.
         set $odoo_cache_control $upstream_http_cache_control;
         proxy_cache $fs_x_sendfile_cache;
-        proxy_cache_key $url_host/$url_path;
+        proxy_cache_key fs_x_sendfile:$url_scheme://$url_host/$url_path;
         proxy_cache_valid 200 60m;
         proxy_cache_lock on;
         # the storage's caching headers don't matter, Odoo's do
