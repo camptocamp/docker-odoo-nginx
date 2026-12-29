@@ -10,6 +10,8 @@
   `X-Real-IP` to Odoo from every location: `X-Forwarded-For` was misspelled
   on all but `/`, `/` sent the upstream address as `Host`, and `/websocket`
   sent none of them
+* Send `Strict-Transport-Security` on the pages served by `location /`
+  (Odoo's HTML pages and RPC calls), not only on static and cached files
 
 # 1.12.2 (2026-12-29)
 
