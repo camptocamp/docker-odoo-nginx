@@ -6,6 +6,10 @@
 * verify the checksum of the confd binary downloaded at build time
 * Smoke test the image before publishing it, and also publish `pr-<number>`
   images for pull requests
+* Send the same `Host`, `X-Forwarded-Host`, `X-Forwarded-For` and
+  `X-Real-IP` to Odoo from every location: `X-Forwarded-For` was misspelled
+  on all but `/`, `/` sent the upstream address as `Host`, and `/websocket`
+  sent none of them
 
 # 1.12.2 (2026-12-29)
 

@@ -1,4 +1,7 @@
+# Headers sent to Odoo. nginx only inherits proxy_set_header from the outer
+# level when a location sets none: a location that sets its own headers must
+# include this file too.
 proxy_set_header         Host $http_host;
-proxy_set_header         X-Real-IP $remote_addr;
-proxy_set_header         X-Forward-For $proxy_add_x_forwarded_for;
 proxy_set_header         X-Forwarded-Host $http_host;
+proxy_set_header         X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header         X-Real-IP $remote_addr;
