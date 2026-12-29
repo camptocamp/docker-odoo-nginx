@@ -105,6 +105,14 @@ expect_forwarded_headers() {
   expect_sent x-forwarded-proto https
 }
 
+# The response has exactly one Strict-Transport-Security header
+expect_hsts() {
+  local count
+  count=$(grep -ci '^strict-transport-security:' <<<"$HEADERS" || true)
+  if [ "$count" -gt 1 ]; then ko "$count Strict-Transport-Security headers"; fi
+  expect_header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
 # start_proxy NAME [DOCKER_RUN_ARGS...]: run the image as NAME, wait until it
 # answers and point BASE_URL to it
 start_proxy() {
@@ -155,6 +163,7 @@ test_root() {
   expect_status 200
   expect_sent port 8069
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_monitoring() {
@@ -162,6 +171,7 @@ test_monitoring() {
   expect_status 200
   expect_sent port 8069
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_pdf_content() {
@@ -169,11 +179,13 @@ test_pdf_content() {
   expect_status 200
   expect_sent port 8069
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_session_cookie() {
   request /web/login
   expect_status 200
+  expect_hsts
   expect_header_match Set-Cookie '^session_id=smoke;.*; Secure; SameSite=Lax$'
 }
 
@@ -184,6 +196,7 @@ test_websocket() {
   expect_sent upgrade websocket
   expect_sent connection upgrade
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_longpolling() {
@@ -191,6 +204,7 @@ test_longpolling() {
   expect_status 200
   expect_sent port 8072
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_cache() {
@@ -200,7 +214,7 @@ test_cache() {
     expect_status 200
     expect_header X-Cache-Status MISS
     expect_forwarded_headers
-    expect_header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    expect_hsts
     request "$path"
     expect_header X-Cache-Status HIT
   done
@@ -209,15 +223,18 @@ test_cache() {
 test_extra_location() {
   request /extra
   expect_status 401
+  expect_hsts
   request /extra -u smoke:secret
   expect_status 200
   expect_sent port 8069
   expect_forwarded_headers
+  expect_hsts
 }
 
 test_fs_x_sendfile_internal() {
   request /fs_x_sendfile/https/storage.example.com/file
   expect_status 404
+  expect_hsts
 }
 
 # Behind a trusted proxy (NGX_REAL_IP_FROM), Odoo and the access log get the
