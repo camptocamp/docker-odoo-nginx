@@ -4,6 +4,8 @@
 
 * `NGX_REAL_IP_FROM`: apply to every location, not only `/`
 * verify the checksum of the confd binary downloaded at build time
+* Smoke test the image before publishing it, and also publish `pr-<number>`
+  images for pull requests
 
 # 1.12.2 (2026-12-29)
 
