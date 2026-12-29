@@ -1,8 +1,29 @@
 # docker-odoo-nginx
 
-An image that includes a configuration file set up to run with Odoo.
+An nginx image with a configuration set up to run in front of Odoo.
 
-The configuration file should work from Odoo 8.0 to 12.0 and up.
+The configuration targets current Odoo versions: it proxies the websocket of
+Odoo 16.0 and later and the longpolling of Odoo 15.0 and earlier, and caches the
+asset bundles served from `/web/assets/` (Odoo 15.0 and later) and
+`/web/content/` (earlier versions).
+
+## Image
+
+The image is published on the GitHub Container Registry:
+
+```
+ghcr.io/camptocamp/docker-odoo-nginx:<tag>
+```
+
+* `<version>` (e.g. `1.12.2`): a release, built from the git tag.
+* `latest`: the current `master` branch.
+
+nginx listens on port 80. The proxy cache is stored in the `/var/cache/nginx`
+volume.
+
+nginx doesn't terminate TLS: put it behind a proxy that does (Traefik, an
+ingress, a load balancer). Odoo must run with `proxy_mode = True`, so that it
+uses the `X-Forwarded-*` headers set by the proxies.
 
 ## Configuration
 
@@ -11,17 +32,22 @@ The configuration file should work from Odoo 8.0 to 12.0 and up.
 By default, nginx is configured to proxy pass on the host named "odoo".
 This can be changed with the environment variable `NGX_ODOO_HOST`.
 
-### Odoo longpolling port
+Odoo's HTTP port is always 8069.
 
-By default, nginx is configured to use the default port 8072 for longpolling.
+### Odoo longpolling / websocket port
+
+By default, nginx sends the requests to `/websocket` (Odoo 16.0 and later) and
+to `/longpolling/poll` and `/longpolling/im/poll` (Odoo 15.0 and earlier) to
+port 8072, the default `gevent_port` of Odoo.
 This can be changed with the environment variable `NGX_ODOO_LONGPOLLING_PORT`.
-
 
 ### Proxy cache size
 
-By default, nginx is configured to proxy cahce of 10m.
+By default, the proxy cache has a keys zone of 10m.
 This can be changed with the environment variable `NGX_CACHE_SIZE`.
 
+This is the size of the shared memory zone that holds the cache keys (about
+8000 keys per megabyte), not a limit on the size of the cache on disk.
 
 ### Resolver
 
@@ -39,19 +65,16 @@ The resolver options can be changed with the environment variable
 `NGINX_RESOLVER_OPTIONS`. If unset, the default value `ipv6=off` is used.
 This variable is ignored when `NGINX_RESOLVER` is set to `NO`.
 
-### Odoo long polling port 
+### Odoo PDF content
 
-By default, nginx is configured to root longpolling url on port 8072.
-This can be changed with the environment variable `NGX_ODOO_LONGPOLLING`
+When the environment variable `NGX_ODOO_PDFCONTENT` is set to any non-empty
+value, nginx disables byte-range requests on `/documents/pdf_content`
+(`max_ranges 0`), so the PDF viewer downloads the whole file instead of parts
+of it. This works around an error of pdf.js, which can compute wrong byte
+ranges for some documents (see
+https://github.com/camptocamp/docker-odoo-nginx/pull/29).
 
-### Odoo pdfcontent issue
-
-In some casesthe pdfjs cannot compute the byte_content
-correctly, to fix the issue, we deactivate this issue on nginx
-(More info: https://github.com/camptocamp/docker-odoo-nginx/pull/29)
-This can be activated with the environment variable `NGX_ODOO_PDFCONTENT`
-
-
+It is disabled by default.
 
 ### HTTP accesses
 
@@ -63,39 +86,48 @@ allow 192.168.1.0/24;
 deny all;
 ```
 
-### HTACCESS
+### Basic authentication on extra locations
 
-You can restrict access to one or more specific location using environment variable `NGX_ODOO_EXTRA_LOCATION` such as:
+The environment variable `NGX_ODOO_EXTRA_LOCATION` adds locations that are
+proxied to Odoo, and that can be protected with a login and password. Its value
+must be a JSON array (with double quotes):
 
 ```
-['/products/catalog']
-```
-or multiple locations
-```
-['/products/catalog','/stock/locations']
+NGX_ODOO_EXTRA_LOCATION=["/products/catalog"]
 ```
 
+or multiple locations:
 
-you must use environment variable `NGX_HTPASSWD` to set user/password 
+```
+NGX_ODOO_EXTRA_LOCATION=["/products/catalog","/stock/locations"]
+```
 
-you will need htpasswd to generate users/password, it's present in package apache2_utils
+To require a login and password on these locations, set the users in the
+environment variable `NGX_HTPASSWD`, in the htpasswd format. Without it, the
+locations are proxied without authentication.
+
+The `htpasswd` tool generates the entries. It is in the `apache2-utils` package:
+
 ```
-sudo apt-get install apache2_utils
+sudo apt-get install apache2-utils
+htpasswd -nb <login> <password>
 ```
-htpasswd syntax:
+
+Set the output in `NGX_HTPASSWD`, one line per user, e.g.:
+
 ```
-htpasswd -nb <LOGIN> <PASSWORD>
-htpasswd -nb vrenaville camptocamp
-```
-set the result in the variable 'NGX_HTPASSWD' ex:
-```
-vrenaville:$apr1$lDdea9Jt$DAJQG0W1s4JEuuVQQxiur.
+NGX_HTPASSWD=<login>:$apr1$<salt>$<hash>
 ```
 
 ### Secure cookies
 
-If you want all cookies to be have the Secure attribute, then you can set the
-environment variable NGX_ODOO_SECURE_COOKIES to 1.
+The `session_id` cookie always gets the `Secure` and `SameSite=Lax` attributes.
+Browsers only send it back over HTTPS (or to `localhost`), so logging in to
+Odoo through plain HTTP on another host doesn't work.
+
+To add the `Secure` attribute to all the other cookies too, set the
+environment variable `NGX_ODOO_SECURE_COOKIES` to any non-empty value (e.g.
+`1`; `0` enables it too).
 
 ### Real IP from proxy
 
@@ -103,7 +135,8 @@ When nginx is behind a proxy (such as Traefik in a Kubernetes cluster), you need
 which source addresses to trust for the X-Forwarded-For header. This is required for nginx
 to correctly identify the client's real IP address.
 
-This can be set with the environment variable `NGX_REAL_IP_FROM` using a CIDR network range:
+This can be set with the environment variable `NGX_REAL_IP_FROM` using a single
+CIDR network range (nginx doesn't start if several are given):
 
 ```
 NGX_REAL_IP_FROM=10.0.0.0/8
@@ -111,5 +144,9 @@ NGX_REAL_IP_FROM=10.0.0.0/8
 
 For Kubernetes clusters, use the service network CIDR range. If not set, the real IP detection
 is disabled and the connection source IP will be used instead. This setting is optional.
+
+It only applies to the requests handled by the main location (`/`): for the
+other ones (static files, cached assets, `/websocket`, `/longpolling/`), the
+access log and the `NGX_HTTP_ACCESS` rules see the proxy's address.
 
 See also: https://nginx.org/en/docs/http/ngx_http_realip_module.html#set_real_ip_from
