@@ -145,6 +145,13 @@ test_config() {
   echo "nginx -t"
   if out=$(docker exec "$PROXY" nginx -t 2>&1); then ok "nginx -t"; else ko "nginx -t"; echo "$out"; fi
 
+  echo "cache size on disk"
+  if docker exec "$PROXY" grep -q 'max_size=1g ' /etc/nginx/nginx.conf; then
+    ok "max_size=1g"
+  else
+    ko "no max_size=1g in proxy_cache_path"
+  fi
+
   echo "nginx -t with the other options"
   if out=$(docker run --rm --network "$NETWORK" \
     -e NGINX_RESOLVER=NO \

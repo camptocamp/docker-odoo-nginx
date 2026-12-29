@@ -17,5 +17,6 @@ ENTRYPOINT ["/docker-entrypoint.sh"]
 ENV NGX_ODOO_HOST=odoo
 ENV NGX_ODOO_LONGPOLLING_PORT=8072
 ENV NGX_CACHE_SIZE=10m
+ENV NGX_CACHE_MAX_SIZE=1g
 
 CMD ["nginx", "-g", "daemon off;"]

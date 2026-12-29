@@ -49,6 +49,10 @@ This can be changed with the environment variable `NGX_CACHE_SIZE`.
 This is the size of the shared memory zone that holds the cache keys (about
 8000 keys per megabyte), not a limit on the size of the cache on disk.
 
+The cache on disk is limited to 1g by default: past this size, nginx removes
+the least recently used files.
+This can be changed with the environment variable `NGX_CACHE_MAX_SIZE`.
+
 ### Resolver
 
 By default, the `resolver` directive uses the nameserver(s) found in the
