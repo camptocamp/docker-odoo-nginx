@@ -145,8 +145,7 @@ NGX_REAL_IP_FROM=10.0.0.0/8
 For Kubernetes clusters, use the service network CIDR range. If not set, the real IP detection
 is disabled and the connection source IP will be used instead. This setting is optional.
 
-It only applies to the requests handled by the main location (`/`): for the
-other ones (static files, cached assets, `/websocket`, `/longpolling/`), the
-access log and the `NGX_HTTP_ACCESS` rules see the proxy's address.
+It applies to every location, so the access log and the `NGX_HTTP_ACCESS` rules
+see the client's address.
 
 See also: https://nginx.org/en/docs/http/ngx_http_realip_module.html#set_real_ip_from
